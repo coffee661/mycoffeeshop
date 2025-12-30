@@ -198,4 +198,20 @@
         }
     </script>
 </body>
+
 </html>
+function checkout() {
+    if(basket.length === 0) return alert("Basket is empty!");
+
+    let phoneNumber = "923XXXXXXXXX"; // Replace with your WhatsApp number
+    let message = "New Order from Expresso Website:%0A%0A";
+
+    basket.forEach((item, index) => {
+        message += `${index + 1}. ${item.name} (${item.size}) - ₨ ${item.price}%0A   Note: ${item.note}%0A`;
+    });
+
+    message += `%0A*Total: ₨ ${document.getElementById('total-val').innerText}*`;
+
+    // Opens WhatsApp with the pre-filled message
+    window.open(`https://wa.me/${phoneNumber}?text=${message}`, '_blank');
+}
