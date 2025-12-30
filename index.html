@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expresso | Coffee & Bakery Shop</title>
+    <style>
+        :root {
+            --espresso: #2C1B18;
+            --latte: #D7B594;
+            --cream: #F9F4EF;
+            --accent: #C67C4E;
+        }
+
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: var(--cream); color: var(--espresso); scroll-behavior: smooth; }
+        
+        /* Navigation */
+        nav { background: var(--espresso); color: white; padding: 15px 5%; position: fixed; width: 90%; top: 0; z-index: 1000; display: flex; justify-content: space-between; align-items: center; }
+        .nav-links a { color: white; text-decoration: none; margin-left: 20px; font-weight: bold; cursor: pointer; }
+        .cart-btn { background: var(--accent); color: white; padding: 8px 15px; border-radius: 20px; cursor: pointer; border: none; }
+
+        /* Sections */
+        .page { display: none; padding-top: 80px; min-height: 100vh; }
+        .active-page { display: block; }
+
+        /* Welcome Page */
+        .hero { 
+            height: 90vh; 
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1000&q=80');
+            background-size: cover; background-position: center; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; text-align: center;
+        }
+        .hero h1 { font-size: 4rem; margin: 0; }
+
+        /* Shop Grid */
+        .container { max-width: 1100px; margin: auto; padding: 40px 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
+
+        .item-card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .item-card h3 { margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        
+        select, input { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        .add-btn { width: 100%; padding: 12px; background: var(--espresso); color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        .add-btn:hover { background: var(--accent); }
+
+        /* Basket Sidebar */
+        #basket-sidebar { position: fixed; right: -400px; top: 0; width: 350px; height: 100%; background: white; box-shadow: -5px 0 15px rgba(0,0,0,0.2); transition: 0.4s; z-index: 2001; padding: 20px; display: flex; flex-direction: column; }
+        #basket-sidebar.active { right: 0; }
+        .cart-item { border-bottom: 1px solid #eee; padding: 10px 0; font-size: 0.9rem; }
+
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 3000; color: white; text-align: center; padding-top: 150px; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <strong onclick="showPage('home')" style="cursor:pointer">EXPRESSO</strong>
+        <div class="nav-links">
+            <a onclick="showPage('home')">Home</a>
+            <a onclick="showPage('shop')">Shop Menu</a>
+            <button class="cart-btn" onclick="toggleBasket()">🛒 Basket (<span id="count">0</span>)</button>
+        </div>
+    </nav>
+
+    <div id="home" class="page active-page">
+        <section class="hero">
+            <h1>EXPRESSO</h1>
+            <p>Fresh Coffee & Artisan Bakery</p>
+            <button class="add-btn" style="width:200px" onclick="showPage('shop')">Go to Shop</button>
+        </section>
+    </div>
+
+    <div id="shop" class="page">
+        <div class="container">
+            <h2 style="text-align: center; font-size: 2.5rem;">Digital Shop</h2>
+            <p style="text-align: center;">Select your favorites and customize your order.</p>
+            
+            <h3>☕ Drinks (PKR)</h3>
+            <div class="grid">
+                <div class="item-card">
+                    <h3>Cappuccino</h3>
+                    <select id="size-cap">
+                        <option value="450">Small - ₨ 450</option>
+                        <option value="600">Large - ₨ 600</option>
+                        <option value="750">XL - ₨ 750</option>
+                    </select>
+                    <input type="text" id="note-cap" placeholder="Instructions (e.g. No sugar)">
+                    <button class="add-btn" onclick="add('Cappuccino', 'size-cap', 'note-cap')">Add to Basket</button>
+                </div>
+
+                <div class="item-card">
+                    <h3>Mocha</h3>
+                    <select id="size-mocha">
+                        <option value="550">Small - ₨ 550</option>
+                        <option value="700">Large - ₨ 700</option>
+                        <option value="850">XL - ₨ 850</option>
+                    </select>
+                    <input type="text" id="note-mocha" placeholder="Instructions">
+                    <button class="add-btn" onclick="add('Mocha', 'size-mocha', 'note-mocha')">Add to Basket</button>
+                </div>
+
+                <div class="item-card">
+                    <h3>Boba Tea</h3>
+                    <select id="size-boba">
+                        <option value="650">Regular - ₨ 650</option>
+                        <option value="800">Large - ₨ 800</option>
+                    </select>
+                    <input type="text" id="note-boba" placeholder="Instructions">
+                    <button class="add-btn" onclick="add('Boba Tea', 'size-boba', 'note-boba')">Add to Basket</button>
+                </div>
+            </div>
+
+            <h3 style="margin-top:50px;">🥐 Bakery & Food (PKR)</h3>
+            <div class="grid">
+                <div class="item-card">
+                    <h3>Butter Croissant</h3>
+                    <p>Price: ₨ 350</p>
+                    <input type="text" id="note-crois" placeholder="Instructions">
+                    <button class="add-btn" onclick="add('Croissant', null, 'note-crois', 350)">Add to Basket</button>
+                </div>
+                <div class="item-card">
+                    <h3>Club Sandwich</h3>
+                    <p>Price: ₨ 850</p>
+                    <input type="text" id="note-sand" placeholder="Instructions">
+                    <button class="add-btn" onclick="add('Club Sandwich', null, 'note-sand', 850)">Add to Basket</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="basket-sidebar">
+        <h3>Your Order</h3>
+        <div id="basket-list" style="flex-grow:1; overflow-y:auto;"></div>
+        <div style="border-top: 2px solid var(--latte); padding-top: 15px;">
+            <h4>Grand Total: ₨ <span id="total-val">0</span></h4>
+            <button class="add-btn" style="background:green;" onclick="checkout()">Place Order (Cash on Delivery)</button>
+            <button class="add-btn" style="background:#888;" onclick="toggleBasket()">Continue Shopping</button>
+        </div>
+    </div>
+
+    <div id="overlay">
+        <h1>Order Received!</h1>
+        <p>Thank you for choosing Expresso. Your order is being prepared.</p>
+        <button class="cart-btn" onclick="location.reload()">New Order</button>
+    </div>
+
+    <script>
+        let basket = [];
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            document.getElementById(pageId).classList.add('active-page');
+            window.scrollTo(0,0);
+        }
+
+        function toggleBasket() {
+            document.getElementById('basket-sidebar').classList.toggle('active');
+        }
+
+        function add(name, selectId, noteId, fixedPrice = null) {
+            let price, size, note;
+            note = document.getElementById(noteId).value || "None";
+
+            if(selectId) {
+                let s = document.getElementById(selectId);
+                price = parseInt(s.value);
+                size = s.options[s.selectedIndex].text.split(' -')[0];
+            } else {
+                price = fixedPrice;
+                size = "Standard";
+            }
+            
+            basket.push({name, size, price, note});
+            render();
+            toggleBasket();
+        }
+
+        function render() {
+            const list = document.getElementById('basket-list');
+            let total = 0;
+            list.innerHTML = "";
+            basket.forEach(item => {
+                total += item.price;
+                list.innerHTML += `
+                    <div class="cart-item">
+                        <strong>${item.name} (${item.size})</strong><br>
+                        <small>Note: ${item.note}</small><br>
+                        <span style="color:var(--accent)">₨ ${item.price}</span>
+                    </div>`;
+            });
+            document.getElementById('total-val').innerText = total;
+            document.getElementById('count').innerText = basket.length;
+        }
+
+        function checkout() {
+            if(basket.length === 0) return alert("Basket is empty!");
+            document.getElementById('overlay').style.display = "block";
+        }
+    </script>
+</body>
+</html>
